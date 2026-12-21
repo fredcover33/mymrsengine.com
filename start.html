@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your MRS Engine session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Lora:ital,wght@1,500;1,600&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f4c5c;--deep:#0a3743;--ink:#12323b;--cream:#fbf8f3;--paper:#fffaf2;--soft:#cfe3e6;--coral:#ff7a5c;--coral-ink:#2a0f08;--gold:#d4af6a;--line:#d9d2c5;--muted:#4a6168;--bad:#9b2c16;--badbg:#fdeee9}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:19px/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.gold{background:var(--deep);border-bottom:1px solid rgba(212,175,106,.35);text-align:center;padding:10px 16px}
+.gold p{font-family:Jost,system-ui,sans-serif;font-weight:200;font-size:17px;letter-spacing:.42em;color:var(--gold);text-transform:uppercase}
+header{background:var(--teal);color:var(--paper)}
+header div{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+#voice-toggle{margin-left:auto;background:transparent;color:var(--paper);border:2px solid rgba(255,250,242,.65);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;white-space:nowrap}
+#voice-toggle[aria-pressed="false"]{opacity:.8;border-style:dashed}
+.hear{background:transparent;border:0;color:var(--teal);font:inherit;font-weight:700;font-size:15px;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:28px 20px 48px}
+.step{display:none}
+.step.on{display:block}
+.eyebrow{font-size:16px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.2;font-weight:800;margin-bottom:14px}
+h1 em,.it{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;color:#c2401f}
+h2{font-size:22px;line-height:1.3;margin:26px 0 8px}
+p.lead{font-size:20px;margin-bottom:18px}
+p+p{margin-top:12px}
+label{display:block;font-weight:700;margin:22px 0 6px}
+.hint{font-size:16px;color:var(--muted);font-weight:400;margin:0 0 8px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid #8fa3a8;border-radius:12px;padding:14px}
+textarea{min-height:150px;resize:vertical}
+textarea.tall{min-height:300px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.count{font-size:16px;color:var(--muted);text-align:right;margin-top:4px}
+.count.over,.count.under{color:var(--bad);font-weight:700}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:56px;padding:0 28px;font-size:20px;font-weight:800}
+.go{background:var(--coral);color:var(--coral-ink)}
+.alt{background:var(--teal);color:var(--paper)}
+.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.small{min-height:48px;font-size:17px;padding:0 20px}
+button[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.row .sp{flex:1}
+.err{display:none;background:var(--badbg);color:var(--bad);border:2px solid var(--bad);border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:600}
+.err.on{display:block}
+.note{background:#eaf3f4;border-left:6px solid var(--teal);border-radius:10px;padding:14px 16px;margin:18px 0}
+.warn{background:#fff3df;border-left:6px solid #b7791f;border-radius:10px;padding:14px 16px;margin:18px 0}
+.chips{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.chips li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.chips li span{flex:1;overflow-wrap:anywhere}
+.chips button{min-height:44px;min-width:44px;padding:0 14px;font-size:16px;background:#eef2f3;color:var(--ink);border-radius:10px}
+.add{display:flex;gap:10px}
+.add input{flex:1}
+.drop{border:3px dashed #8fa3a8;border-radius:16px;padding:22px 16px;text-align:center;background:#fff;margin-top:14px}
+.drop.over{border-color:var(--coral);background:#fff6f2}
+.stage{background:var(--teal);color:var(--paper);border-radius:20px;padding:28px 20px;text-align:center;position:relative;overflow:hidden}
+.cap{min-height:8.5em;display:grid;place-items:center}
+.cap p{grid-area:1/1;font-family:Lora,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(22px,5vw,30px);line-height:1.35;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
+.cap p.on{opacity:1;transform:none}
+.stage .hint{color:var(--soft);margin-top:14px}
+.stage .alt{background:var(--paper);color:var(--deep)}
+.q{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(22px,5vw,28px);line-height:1.35;margin:8px 0 14px}
+dl{margin:0}
+dt{font-weight:800;margin-top:18px}
+dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.box{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:16px;margin-top:22px}
+.box input{width:30px;height:30px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.box label{margin:0;font-weight:400}
+.ans{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.ans .who{font-weight:800;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ans p{white-space:pre-wrap;overflow-wrap:anywhere}
+.doc{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:16px 16px 16px 8px;margin-top:22px}
+.doc h2{margin:0 0 6px 10px}
+.doc ol{margin:0;padding-left:34px}
+.doc li{margin-top:6px;overflow-wrap:anywhere}
+.listening{background:#c2401f!important;color:#fff!important}
+footer{background:var(--deep);color:var(--soft);font-size:15px;padding:18px 20px;text-align:center}
+footer p{max-width:820px;margin:0 auto}
+footer b{color:var(--paper)}
+footer a{color:var(--paper)}
+.busy::after{content:" …"}
+h1[tabindex="-1"]:focus{outline:none}
+@media (max-width:520px){#q-next{flex:1 1 100%}.row .go{min-width:44%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gold"><p>Foundry One Sciences</p></div>
+<header><div>
+<svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="#fffaf2" stroke-width="2.5"></circle><circle cx="26" cy="14" r="11" fill="none" stroke="#ff7a5c" stroke-width="2.5"></circle></svg>
+<span>MRS Engine</span>
+<button id="voice-toggle" type="button" aria-pressed="true" title="Turn the voice on or off">🔊 Voice on</button>
+</div></header>
+
+<main id="main" aria-live="polite">
+
+<!-- loading -->
+<section class="step on" id="s-load">
+  <h1>One moment.</h1>
+  <p class="lead">We're checking your link.</p>
+  <div class="err" id="load-err"></div>
+  <div class="row"><button class="alt" id="load-retry" type="button" style="display:none">Try again</button></div>
+</section>
+
+<!-- gate refused -->
+<section class="step" id="s-nopass">
+  <h1>This link didn't open your session.</h1>
+  <p class="lead">Please use the link in the email we sent after your purchase. Open that email and tap the link there. It's yours alone.</p>
+  <p>If you haven't bought a report yet, you can read about the MRS Engine <a href="/">on our home page</a>.</p>
+</section>
+
+<!-- 1 intro -->
+<section class="step" id="s-intro">
+  <p class="eyebrow">Welcome</p>
+  <h1>We look at all of you, <em>together.</em></h1>
+  <div class="stage">
+    <div class="cap" id="cap"><p class="on" id="cap0">Press the button to hear how this works. The words will follow along here.</p></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="alt" id="intro-play" type="button">▶ Let's start</button>
+    </div>
+    <p class="hint" id="intro-hint">About a minute and a half · sound on</p>
+  </div>
+  <div class="row">
+    <button class="ghost small" id="intro-read" type="button">Read it instead</button>
+    <span class="sp"></span>
+    <button class="go" id="intro-next" type="button">Continue</button>
+  </div>
+  <div id="intro-text" style="display:none;margin-top:22px"></div>
+</section>
+
+<!-- 2 tell us -->
+<section class="step" id="s-tell">
+  <p class="eyebrow">Step 1 of 5</p>
+  <h1>Tell us what you know.</h1>
+  <p class="lead">Plain words are fine. You don't need the medical terms.</p>
+
+  <label for="f-main">What's your main health concern?</label>
+  <p class="hint">A few words. For example: "Heart failure and kidney trouble."</p>
+  <input type="text" id="f-main" maxlength="200" autocomplete="off">
+  <div class="count" id="c-main">0 of 200</div>
+  <div class="err" id="e-main_concern"></div>
+
+  <label for="f-q">What do you most want to find out?</label>
+  <p class="hint">Write a full sentence or two, at least 25 letters. For example: "Could my water pill be making my kidney numbers worse?"</p>
+  <textarea id="f-q" maxlength="500"></textarea>
+  <div class="count" id="c-q">0 of 500 · at least 25</div>
+  <div class="err" id="e-question"></div>
+
+  <label for="f-changed">What has changed lately? <span class="hint">(optional)</span></label>
+  <p class="hint">A new symptom, a new medicine, a test result that surprised you.</p>
+  <textarea id="f-changed" maxlength="4000"></textarea>
+  <div class="err" id="e-what_changed"></div>
+
+  <label for="f-cond">Your conditions</label>
+  <p class="hint">Add them one at a time.</p>
+  <div class="add"><input type="text" id="f-cond" maxlength="200" autocomplete="off"><button class="alt small" id="add-cond" type="button">Add</button></div>
+  <ul class="chips" id="l-cond"></ul>
+  <div class="err" id="e-conditions"></div>
+
+  <label for="f-med">Your medicines</label>
+  <p class="hint">Add them one at a time. Include the dose if you know it.</p>
+  <div class="add"><input type="text" id="f-med" maxlength="200" autocomplete="off"><button class="alt small" id="add-med" type="button">Add</button></div>
+  <ul class="chips" id="l-med"></ul>
+  <div class="err" id="e-medicines"></div>
+
+  <div class="row"><span class="sp"></span><button class="go" id="tell-next" type="button">Continue</button></div>
+</section>
+
+<!-- 3 story -->
+<section class="step" id="s-story">
+  <p class="eyebrow">Step 2 of 5</p>
+  <h1>Add your story or your records.</h1>
+  <p class="lead">Type anything you want us to know, or add a file. This step is optional.</p>
+  <div class="warn"><b>Take your name off first.</b> Please remove your name, address, birthday and any account numbers from anything you add. We'll double-check for you, but it works best when they're already gone.</div>
+  <label for="f-story">Type it here</label>
+  <textarea id="f-story" class="tall"></textarea>
+  <div class="drop" id="drop">
+    <p><b>Or add a file.</b> Drag it here, or choose one.</p>
+    <p class="hint">Text files and PDFs. The file is read here on your device. Nothing is sent yet.</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="alt small" id="pick" type="button">Choose a file</button></div>
+    <input type="file" id="file" accept=".txt,.pdf,text/plain,application/pdf" multiple hidden>
+    <p class="hint" id="file-msg" role="status"></p>
+  </div>
+  <div class="err" id="file-err"></div>
+  <div class="row"><button class="ghost" data-back="s-tell" type="button">Back</button><span class="sp"></span><button class="go" id="story-next" type="button">Continue</button></div>
+</section>
+
+<!-- 4 reader -->
+<section class="step" id="s-reader">
+  <p class="eyebrow">Step 3 of 5</p>
+  <h1>Read it over.</h1>
+  <p class="lead">This is the text exactly as we'll send it. Change anything you like.</p>
+  <div class="warn"><b>Look for names.</b> Take out your name, your doctors' names, addresses, birthdays and account numbers. We don't need them, and we don't want them.</div>
+  <label for="f-reader">Your story and records</label>
+  <textarea id="f-reader" class="tall"></textarea>
+  <div class="count" id="c-reader">0 of 12,000</div>
+  <div class="err" id="e-my_story"></div>
+  <div class="row"><button class="ghost" data-back="s-story" type="button">Back</button><span class="sp"></span><button class="go" id="reader-next" type="button">Continue</button></div>
+</section>
+
+<!-- 5 questions -->
+<section class="step" id="s-ask">
+  <p class="eyebrow">Step 4 of 5</p>
+  <h1>A few questions.</h1>
+  <p class="hint" id="q-count"></p>
+  <p class="q" id="q-text"></p>
+  <div class="row" style="margin-top:0"><button class="ghost small" id="q-replay" type="button">🔊 Hear it again</button><button class="alt small" id="q-talk" type="button">🎤 Talk your answer</button></div>
+  <p class="hint" id="q-talk-msg" role="status" style="margin-top:10px"></p>
+  <label for="q-answer">Your answer</label>
+  <textarea id="q-answer"></textarea>
+  <div class="err" id="e-answers"></div>
+  <div class="row"><button class="ghost" id="q-back" type="button">Back</button><span class="sp"></span><button class="ghost small" id="q-skip" type="button">I don't know</button><button class="go" id="q-next" type="button">Next</button></div>
+</section>
+
+<!-- 6 read-back -->
+<section class="step" id="s-back">
+  <p class="eyebrow">Step 5 of 5</p>
+  <h1>Here's what we've got.</h1>
+  <p class="lead">Read it through. If something's wrong, go back and fix it.</p>
+  <dl id="readback"></dl>
+  <div class="box">
+    <input type="checkbox" id="f-donor">
+    <label for="f-donor">Think of it like the donor box at the DMV. Your case, with nothing that points to you, could help the next person with a mix like yours. Want to tick the box?</label>
+  </div>
+  <div class="note"><b>Use this with your doctor, never instead of your doctor.</b></div>
+  <p class="lead" style="margin-top:18px">Is that everything you have, and are you ready to submit?</p>
+  <div class="err" id="e-submit"></div>
+  <div class="row"><button class="ghost" id="back-edit" type="button">Go back and fix</button><span class="sp"></span><button class="go" id="submit" type="button">Submit</button></div>
+</section>
+
+<!-- started -->
+<section class="step" id="s-started">
+  <h1>Your research has <em>started.</em></h1>
+  <p class="lead">We'll email your report when it's ready. You can close this page.</p>
+  <div class="note">Keep your pen and paper handy. When you read your report, jot down anything you still want to ask. Your link works two more times, so save your questions for it. Anything the engine can't answer goes on your list for your doctor.</div>
+  <div class="note"><b>Use this with your doctor, never instead of your doctor.</b></div>
+</section>
+
+<!-- 7 status -->
+<section class="step" id="s-wait">
+  <h1>Your research is still running.</h1>
+  <p class="lead">This takes a while. We'll email your report as soon as it's ready, so there's no need to wait here.</p>
+  <div class="err" id="wait-err"></div>
+  <div class="row"><button class="alt" id="wait-check" type="button">Check again</button></div>
+  <p class="hint" id="wait-msg" role="status" style="margin-top:12px"></p>
+</section>
+
+<section class="step" id="s-failed">
+  <h1>We couldn't finish your research.</h1>
+  <p class="lead">We're sorry. Your pass hasn't been used up, so you can try again now. Adding more detail about your conditions and medicines often helps.</p>
+  <div class="row"><button class="go" id="failed-restart" type="button">Start again</button></div>
+</section>
+
+<section class="step" id="s-follow">
+  <p class="eyebrow">Your follow-up questions</p>
+  <h1>Ask about your <em>report.</em></h1>
+  <p class="lead" id="follow-lead">Your report has been emailed to you. Ask anything about it here. Answers come only from your own case.</p>
+  <p class="hint" id="follow-left"></p>
+  <label for="f-ask">Your question</label>
+  <textarea id="f-ask" maxlength="500"></textarea>
+  <div class="count" id="c-ask">0 of 500</div>
+  <div class="err" id="e-ask"></div>
+  <div class="row"><span class="sp"></span><button class="go" id="ask-send" type="button">Ask</button></div>
+  <div id="answers"></div>
+  <div class="doc" id="doc" style="display:none"><h2>For your doctor</h2><p class="hint" style="margin-left:10px">The engine couldn't answer these from your case. Take them to your next visit.</p><ol id="doc-list"></ol></div>
+  <p class="hint" id="finish-hint" style="margin-top:22px">No more questions? Press Finished.</p>
+  <div class="row"><span class="sp"></span><button class="ghost" id="finish-btn" type="button">Finished</button></div>
+  <div class="note"><b>Use this with your doctor, never instead of your doctor.</b></div>
+</section>
+
+<section class="step" id="s-thanks">
+  <h1>Thank you.</h1>
+  <p class="lead" id="thanks-lead"></p>
+  <div class="doc" id="thanks-doc" style="display:none"><h2>For your doctor</h2><p class="hint" style="margin-left:10px">The engine couldn't answer these from your case. Take them to your next visit.</p><ol id="thanks-doc-list"></ol></div>
+  <div class="note"><b>Use this with your doctor, never instead of your doctor.</b></div>
+  <div class="row"><button class="ghost" id="thanks-back" type="button">I have another question</button><span class="sp"></span></div>
+</section>
+
+</main>
+
+<footer>
+  <p><b>Important:</b> The MRS Engine is a research and education tool. It does not diagnose, treat or replace medical care. Use your report only together with your physician's advice, and don't start, stop or change any medicine without talking to your doctor. In an emergency, call 911.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+// The engine's address. A test-only override is honoured on localhost and nowhere else.
+var API="https://ily73480dd.execute-api.us-east-2.amazonaws.com/prod";
+(function(){var h=location.hostname;if(h==="localhost"||h==="127.0.0.1"){var m=/[?&]api=([^&#]+)/.exec(location.search);if(m)API=decodeURIComponent(m[1]);}})();
+
+var INTRO=[
+"Hi, and welcome.",
+"If you're here, your health probably has more than one moving part. A few conditions, a few doctors, a handful of medicines.",
+"Most of the time, each doctor looks at their own piece. Nobody looks at how the pieces touch.",
+"That's what we do. We look at all of you, together.",
+"Before we begin, find a quiet spot, and grab a pen and paper. You'll want to jot down questions as we go.",
+"Here's how it works. In a moment, you'll share what you know: your conditions, your medicines, any records you have.",
+"You can type it in, or drag your files right onto the screen. Then I'll ask you a few questions, just to fill in the gaps.",
+"When we're done, you'll get three things by email. A plain-English summary, written for you. A chart note and a research report for your doctor. And your follow-up questions.",
+"Two quick things before you start. First, please take your name and personal details off anything you upload.",
+"That's your name, address, birthday, and any account numbers. We'll double-check for you, but it works best when they're already gone.",
+"Second, we don't know who you are, and we don't need to. The engine only sees conditions and medicines, the same ones thousands of people have.",
+"We never sell your information, and nothing we keep can be traced back to you.",
+"Okay. Take your time. Add what you've got, and when you're ready, press Continue."
+];
+
+var $=function(id){return document.getElementById(id)};
+var token=null, intake={main_concern:"",question:"",what_changed:"",conditions:[],medicines:[],my_story:"",answers:"",donor_consent:false};
+var questions=[], qAnswers=[], qi=0, lastCheck=0;
+
+function show(id){var s=document.querySelectorAll(".step");for(var i=0;i<s.length;i++)s[i].classList.toggle("on",s[i].id===id);stopSpeaking();window.scrollTo(0,0);var h=$(id).querySelector("h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}
+function err(id,msg){var e=$(id);if(!e)return;e.textContent=msg||"";e.classList.toggle("on",!!msg)}
+function clearErrs(){var e=document.querySelectorAll(".err");for(var i=0;i<e.length;i++){e[i].textContent="";e[i].classList.remove("on")}}
+function busy(btn,on){btn.disabled=on;btn.classList.toggle("busy",on)}
+
+// One place for every call. Resolves {ok,status,body}; a network failure resolves status 0.
+function call(path,body){
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var t=ctl?setTimeout(function(){ctl.abort()},45000):null;
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined,referrerPolicy:"no-referrer",cache:"no-store"})
+   .then(function(r){return r.text().then(function(tx){var j={};try{j=tx?JSON.parse(tx):{}}catch(e){j={}};return {ok:r.ok,status:r.status,body:j}})})
+   .catch(function(){return {ok:false,status:0,body:{}}})
+   .then(function(x){if(t)clearTimeout(t);return x});
+}
+var NET="We couldn't reach the MRS Engine just now. Check your connection and try again.";
+var TROUBLE="Something went wrong on our side. Please try again in a minute.";
+function plain(res){if(res.status===0)return NET;return TROUBLE}
+
+// ---- the pass: memory and this tab's sessionStorage only
+function readToken(){
+  var m=/[#&]pass=([^&]+)/.exec(location.hash||"");var t=m?decodeURIComponent(m[1]):null;
+  if(t){try{sessionStorage.setItem("mrs_pass",t)}catch(e){} try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+  else{try{t=sessionStorage.getItem("mrs_pass")}catch(e){t=null}}
+  return t;
+}
+
+function gate(){
+  show("s-load");err("load-err","");$("load-retry").style.display="none";
+  if(!token){show("s-nopass");return}
+  call("/personal/pass",{pass:token}).then(function(res){
+    if(res.status===200&&res.body.valid){ if(res.body.case_uuid){status()} else {show("s-intro")} return }
+    if(res.status===403||res.status===400){try{sessionStorage.removeItem("mrs_pass")}catch(e){} show("s-nopass");return}
+    // The engine cannot always tell a pass that doesn't exist from a store that didn't answer, so say both.
+    err("load-err",res.status===0?NET:"We couldn't open your session just now. If you copied or typed the link, go back to our email and tap the link there. Otherwise, please try again in a minute.");$("load-retry").style.display="";
+  });
+}
+$("load-retry").onclick=gate;
+
+// ---- speech
+var synth=("speechSynthesis" in window)?window.speechSynthesis:null, introRun=0;
+function stopSpeaking(){introRun++;if(synth){try{synth.cancel()}catch(e){}}}
+// The buyer's choice, kept for their next visit. On unless they turned it off.
+var voiceOn=true;try{if(localStorage.getItem("mrs_voice")==="off")voiceOn=false}catch(e){}
+function drawVoice(){var b=$("voice-toggle");if(!synth){b.style.display="none";return}b.setAttribute("aria-pressed",voiceOn?"true":"false");b.textContent=voiceOn?"🔊 Voice on":"🔇 Voice off"}
+// Reads aloud only when the voice is on. A button the buyer presses to hear something calls say() itself.
+function sayIfOn(text,rate,done){if(!voiceOn){if(done)done(false);return}say(text,rate,done)}
+// One voice for the whole visit. Browsers load their voices late, so a pick is kept only once the list has voices in it.
+var keptVoice=null;
+function pickVoice(){if(!synth)return null;if(keptVoice)return keptVoice;var v=synth.getVoices()||[];var want=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Karen","Victoria"];for(var i=0;i<want.length;i++)for(var k=0;k<v.length;k++)if(v[k].name.indexOf(want[i])>=0)return keptVoice=v[k];for(var j=0;j<v.length;j++)if(/^en/i.test(v[j].lang))return keptVoice=v[j];return null}
+function say(text,rate,done){
+  if(!synth){if(done)done(false);return}
+  var u=new SpeechSynthesisUtterance(text);u.rate=rate||0.85;u.pitch=1;var v=pickVoice();if(v)u.voice=v;u.lang=(v&&v.lang)||"en-US";
+  // Some browsers never report the end of a line; a timer moves things on.
+  var fired=false,wd=setTimeout(function(){fin(true)},4000+text.length*130);
+  function fin(ok){if(fired)return;fired=true;clearTimeout(wd);if(done)done(ok)}
+  u.onend=function(){fin(true)};u.onerror=function(){fin(false)};
+  try{synth.speak(u)}catch(e){fin(false)}
+}
+
+// ---- 1 intro
+var capEls=INTRO.map(function(t){var p=document.createElement("p");p.textContent=t;$("cap").appendChild(p);return p});
+function capShow(i){$("cap0").classList.remove("on");capEls.forEach(function(e,k){e.classList.toggle("on",k===i)})}
+function playIntro(){
+  stopSpeaking();var run=introRun;var btn=$("intro-play");
+  if(!synth){$("intro-hint").textContent="This browser can't read aloud. The words are below.";showIntroText();return}
+  if(!voiceOn){$("intro-hint").textContent="The voice is off. The words are below. You can turn the voice on at the top of the page.";showIntroText();return}
+  btn.textContent="■ Stop";
+  (function next(i){
+    if(run!==introRun)return;
+    if(i>=INTRO.length){btn.textContent="↺ Hear it again";$("intro-hint").textContent="Ready when you are.";return}
+    capShow(i);
+    say(INTRO[i],0.8,function(ok){if(run!==introRun)return;if(!ok&&i===0){btn.textContent="▶ Let's start";$("intro-hint").textContent="We couldn't start the sound. The words are below.";showIntroText();return}setTimeout(function(){next(i+1)},i===2?900:350)});
+  })(0);
+}
+function showIntroText(){var d=$("intro-text");if(d.childNodes.length===0){INTRO.forEach(function(t){var p=document.createElement("p");p.textContent=t;d.appendChild(p)})}d.style.display="block"}
+$("intro-play").onclick=function(){if(this.textContent.indexOf("Stop")>=0){stopSpeaking();this.textContent="▶ Let's start";return}playIntro()};
+$("intro-read").onclick=showIntroText;
+$("voice-toggle").onclick=function(){voiceOn=!voiceOn;try{localStorage.setItem("mrs_voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn){stopSpeaking();var ib=$("intro-play");if(ib&&ib.textContent.indexOf("Stop")>=0)ib.textContent="▶ Let's start"}drawVoice()};
+drawVoice();
+$("intro-next").onclick=function(){show("s-tell")};
+
+// ---- 2 tell us
+function counter(inp,out,max,min){function f(){var n=inp.value.length;out.textContent=n.toLocaleString()+" of "+max.toLocaleString()+(min?" · at least "+min:"");out.classList.toggle("over",n>max);out.classList.toggle("under",!!min&&n>0&&n<min)}inp.addEventListener("input",f);f();return f}
+counter($("f-main"),$("c-main"),200);counter($("f-q"),$("c-q"),500,25);
+var readerCount=counter($("f-reader"),$("c-reader"),12000);$("f-reader").addEventListener("input",function(){if(this.value.trim().length<=12000)err("e-my_story","")});counter($("f-ask"),$("c-ask"),500);
+
+function chips(key,listId,inputId,btnId,errId,word){
+  var ul=$(listId),inp=$(inputId);
+  function draw(){ul.textContent="";intake[key].forEach(function(v,i){var li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");s.textContent=v;b.type="button";b.textContent="Remove";b.setAttribute("aria-label","Remove "+v);b.onclick=function(){intake[key].splice(i,1);draw()};li.appendChild(s);li.appendChild(b);ul.appendChild(li)})}
+  function add(){var v=inp.value.trim();err(errId,"");if(!v)return;if(v.length>200){err(errId,"Please keep each "+word+" under 200 letters.");return}if(intake[key].length>=25){err(errId,"That's the most we can take: 25 "+word+"s.");return}intake[key].push(v);inp.value="";draw();inp.focus()}
+  $(btnId).onclick=add;inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add()}});
+  return draw;
+}
+var drawCond=chips("conditions","l-cond","f-cond","add-cond","e-conditions","condition");
+var drawMed=chips("medicines","l-med","f-med","add-med","e-medicines","medicine");
+
+$("tell-next").onclick=function(){
+  clearErrs();
+  // An item typed but not yet added still counts.
+  ["f-cond","f-med"].forEach(function(id,k){var v=$(id).value.trim(),key=k?"medicines":"conditions";if(v&&v.length<=200&&intake[key].length<25){intake[key].push(v);$(id).value=""}});drawCond();drawMed();
+  intake.main_concern=$("f-main").value.trim();intake.question=$("f-q").value.trim();intake.what_changed=$("f-changed").value.trim();
+  var bad=null;
+  if(!intake.main_concern){err("e-main_concern","Please tell us your main concern in a few words.");bad=bad||"f-main"}
+  if(intake.question.length<25){err("e-question","Please write a little more. Your question needs at least 25 letters, and it has "+intake.question.length+".");bad=bad||"f-q"}
+  if(bad){$(bad).focus();$(bad).scrollIntoView({block:"center"});return}
+  show("s-story");
+};
+
+// ---- 3 story and files
+var pdfReady=null;
+function loadPdf(){if(pdfReady)return pdfReady;pdfReady=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib)}catch(e){rej(e)}};s.onerror=function(){pdfReady=null;rej(new Error("load"))};document.head.appendChild(s)});return pdfReady}
+function readPdf(file){return loadPdf().then(function(lib){return file.arrayBuffer().then(function(buf){return lib.getDocument({data:buf}).promise}).then(function(doc){var out=[],p=Promise.resolve();for(var n=1;n<=doc.numPages;n++){(function(n){p=p.then(function(){return doc.getPage(n)}).then(function(pg){return pg.getTextContent()}).then(function(tc){out.push(tc.items.map(function(it){return it.str}).join(" "))})})(n)}return p.then(function(){return out.join("\n\n")})})})}
+function addFiles(list){
+  err("file-err","");var files=Array.prototype.slice.call(list||[]);if(!files.length)return;
+  var msg=$("file-msg");msg.textContent="Reading…";var chain=Promise.resolve(),added=0,problems=[];
+  files.forEach(function(f){chain=chain.then(function(){
+    var name=(f.name||"").toLowerCase(),isPdf=/\.pdf$/.test(name)||f.type==="application/pdf",isTxt=/\.txt$/.test(name)||f.type==="text/plain";
+    if(!isPdf&&!isTxt){problems.push("We can only read text files and PDFs here. Please type that part in.");return}
+    if(f.size>15*1024*1024){problems.push("That file is too big to read here. Please type the important part in.");return}
+    return (isPdf?readPdf(f):f.text()).then(function(t){t=(t||"").replace(/\u0000/g,"").trim();if(!t){problems.push("We couldn't find any words in that file. It may be a scan or a photo. Please type that part in.");return}var ta=$("f-story");ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;added++}).catch(function(){problems.push("We couldn't read that file. Please type that part in.")});
+  })});
+  chain.then(function(){msg.textContent=added?("Added the words from "+added+(added===1?" file":" files")+". You'll read it over on the next step."):"";if(problems.length)err("file-err",problems.filter(function(p,i){return problems.indexOf(p)===i}).join(" "));$("file").value=""});
+}
+$("pick").onclick=function(){$("file").click()};
+$("file").addEventListener("change",function(){addFiles(this.files)});
+var drop=$("drop");
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){if(e.dataTransfer)addFiles(e.dataTransfer.files)});
+window.addEventListener("dragover",function(e){e.preventDefault()});window.addEventListener("drop",function(e){e.preventDefault()});
+$("story-next").onclick=function(){$("f-reader").value=$("f-story").value.trim();readerCount();err("e-my_story","");show("s-reader")};
+
+// ---- 4 reader
+$("reader-next").onclick=function(){
+  var t=$("f-reader").value.trim();
+  if(t.length>12000){var over=t.length-12000;err("e-my_story","That's "+over.toLocaleString()+(over===1?" letter":" letters")+" too long. Please trim it to the parts that matter most.");return}
+  err("e-my_story","");intake.my_story=t;$("f-story").value=t;loadQuestions(this);
+};
+
+// ---- 5 questions
+function payload(){var p={main_concern:intake.main_concern,question:intake.question,conditions:intake.conditions.slice(),medicines:intake.medicines.slice(),donor_consent:!!intake.donor_consent};if(intake.what_changed)p.what_changed=intake.what_changed;if(intake.my_story)p.my_story=intake.my_story;if(intake.answers)p.answers=intake.answers;return p}
+function loadQuestions(btn){
+  busy(btn,true);var p=payload();delete p.answers;
+  call("/personal/clarify",{pass:token,intake:p}).then(function(res){
+    busy(btn,false);
+    if(res.status===403){show("s-nopass");return}
+    if(res.status===400&&fieldErrors(res.body)){return}
+    var qs=(res.status===200&&Array.isArray(res.body.questions))?res.body.questions.filter(function(q){return typeof q==="string"&&q.trim()}):[];
+    if(res.status===0){err("e-my_story",NET);return}
+    // 503 (no clarifying step) or no questions: go straight on, no error.
+    questions=qs;qAnswers=qs.map(function(){return ""});qi=0;
+    if(!qs.length){intake.answers="";readBack();return}
+    show("s-ask");drawQuestion(true);
+  });
+}
+var Rec=window.SpeechRecognition||window.webkitSpeechRecognition||null, rec=null;
+function drawQuestion(speak){
+  stopListening();$("q-count").textContent="Question "+(qi+1)+" of "+questions.length;$("q-text").textContent=questions[qi];$("q-answer").value=qAnswers[qi]||"";err("e-answers","");
+  $("q-next").textContent=(qi===questions.length-1)?"Done":"Next";
+  if(!Rec){$("q-talk").style.display="none";$("q-talk-msg").textContent="This browser can't take spoken answers, so please type yours."}
+  if(!synth){$("q-replay").style.display="none"}
+  if(speak){stopSpeaking();sayIfOn(questions[qi],0.85)}
+}
+function stopListening(){if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null}$("q-talk").classList.remove("listening");$("q-talk").textContent="🎤 Talk your answer"}
+$("q-replay").onclick=function(){stopSpeaking();say(questions[qi],0.85)};
+$("q-talk").onclick=function(){
+  if(rec){stopListening();$("q-talk-msg").textContent="";return}
+  stopSpeaking();var ta=$("q-answer"),base=ta.value.trim();
+  try{rec=new Rec();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;
+    rec.onresult=function(e){var fin="",inter="";for(var i=0;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else inter+=e.results[i][0].transcript}ta.value=(base?base+" ":"")+(fin+inter).trim()};
+    rec.onerror=function(e){$("q-talk-msg").textContent=(e&&e.error==="not-allowed")?"The microphone is turned off for this page. You can type your answer instead.":"We couldn't hear that. Try again, or type your answer.";stopListening()};
+    rec.onend=function(){stopListening();$("q-talk-msg").textContent="Got it. Check the words, and fix anything we misheard."};
+    rec.start();this.classList.add("listening");this.textContent="■ Stop listening";$("q-talk-msg").textContent="Listening… talk now, and tap Stop when you're done."}
+  catch(e){rec=null;$("q-talk-msg").textContent="We couldn't start the microphone. You can type your answer instead."}
+};
+function keepAnswer(v){qAnswers[qi]=v}
+function joinAnswers(){return questions.map(function(q,i){return "Q: "+q+"\nA: "+(qAnswers[i]||"I don't know")+"\n\n"}).join("")}
+function qAdvance(){
+  stopListening();
+  if(qi<questions.length-1){qi++;drawQuestion(true);window.scrollTo(0,0);return}
+  var j=joinAnswers();if(j.length>12000){err("e-answers","Your answers add up to too many letters. Please shorten one of them.");return}
+  intake.answers=j;readBack();
+}
+$("q-next").onclick=function(){keepAnswer($("q-answer").value.trim());qAdvance()};
+$("q-skip").onclick=function(){keepAnswer("");qAdvance()};
+$("q-back").onclick=function(){keepAnswer($("q-answer").value.trim());stopListening();if(qi>0){qi--;drawQuestion(true)}else{show("s-reader")}};
+
+// ---- 6 read-back
+function readBack(){
+  var dl=$("readback");dl.textContent="";
+  function row(k,v){var dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v||"Nothing added";dl.appendChild(dt);dl.appendChild(dd)}
+  row("Your main concern",intake.main_concern);row("What you want to find out",intake.question);row("What has changed",intake.what_changed);
+  row("Your conditions",intake.conditions.length?intake.conditions.map(function(c){return "• "+c}).join("\n"):"");
+  row("Your medicines",intake.medicines.length?intake.medicines.map(function(c){return "• "+c}).join("\n"):"");
+  row("Your story and records",intake.my_story);
+  if(questions.length)row("Our questions and your answers",intake.answers.trim());
+  err("e-submit","");show("s-back");
+}
+$("back-edit").onclick=function(){show("s-tell")};
+var FIELD={main_concern:["e-main_concern","s-tell"],question:["e-question","s-tell"],what_changed:["e-what_changed","s-tell"],conditions:["e-conditions","s-tell"],medicines:["e-medicines","s-tell"],my_story:["e-my_story","s-reader"],answers:["e-submit","s-back"],donor_consent:["e-submit","s-back"]};
+var WORDS={main_concern:"Your main concern needs to be between 1 and 200 letters.",question:"Your question needs to be between 25 and 500 letters. If it had a name or a date in it, we took that out, so please add a little more detail.",what_changed:"“What has changed” is too long. Please keep it under 4,000 letters.",conditions:"One of your conditions is blank or too long. Each one can be up to 200 letters, and we can take 25.",medicines:"One of your medicines is blank or too long. Each one can be up to 200 letters, and we can take 25.",my_story:"Your story is too long. Please keep it under 12,000 letters.",answers:"Your answers are too long. Please go back and shorten one."};
+function fieldErrors(body){
+  var list=body&&body.validation_errors;if(!Array.isArray(list)||!list.length)return false;
+  clearErrs();var first=null;
+  // After names are removed the engine re-checks the case and names its own fields; map them back.
+  var ALIAS={mechanistic_hypothesis:"question",diagnosis:"main_concern",clinical_anomaly:"what_changed",comorbidities:"conditions",medications:"medicines",notes:"my_story",clarifications:"answers"};
+  var other=false;
+  list.forEach(function(e){var f=String(e.field||"").replace(/^intake\./,"").split(".")[0];f=ALIAS[f]||f;var m=FIELD[f];if(!m){other=true;return}err(m[0],WORDS[f]||"Something here didn't fit. Please check it and try again.");first=first||m[1]});
+  if(!first||(other&&first==="s-back")){err("e-submit","Something in what you sent didn't fit. Please go back, check it, and try again.");first=first||"s-back"}
+  show(first);var on=$(first).querySelector(".err.on");if(on)on.scrollIntoView({block:"center"});return true;
+}
+$("submit").onclick=function(){
+  var btn=this;err("e-submit","");intake.donor_consent=$("f-donor").checked;busy(btn,true);
+  call("/personal/case",{pass:token,intake:payload()}).then(function(res){
+    busy(btn,false);
+    if(res.status===202){show("s-started");return}
+    if(res.status===400&&fieldErrors(res.body))return;
+    if(res.status===409&&res.body.error==="pass_already_used"){status();return}
+    if(res.status===409){err("e-submit","This link has no visits left.");return}
+    if(res.status===403){show("s-nopass");return}
+    err("e-submit",res.status===0?NET+" Nothing was sent, so it's safe to press Submit again.":(res.status===502?"We couldn't start your research just now, and your pass is unchanged. Please press Submit again in a minute.":TROUBLE));
+  });
+};
+
+// ---- 7 return visits
+function status(btn){
+  if(btn)busy(btn,true);
+  call("/personal/status",{pass:token}).then(function(res){
+    if(btn)busy(btn,false);lastCheck=Date.now();
+    if(res.status===403){show("s-nopass");return}
+    if(res.status!==200){show("s-wait");err("wait-err",plain(res));return}
+    var s=res.body.status;
+    if(s==="not_started"){show("s-intro");return}
+    if(s==="failed"){show("s-failed");return}
+    if(s==="complete"){if(Array.isArray(res.body.for_your_doctor))drawDoctor(res.body.for_your_doctor);if(res.body.outcome==="research_fallback"){fallbackCase=true;$("follow-lead").textContent="Your research findings have been emailed to you. Ask anything about them here. Answers come only from your own case."}show("s-follow");return}
+    show("s-wait");err("wait-err","");$("wait-msg").textContent="Last checked at "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".";
+  });
+}
+$("wait-check").onclick=function(){var left=30000-(Date.now()-lastCheck);if(left>0){$("wait-msg").textContent="We just checked. Please give it "+Math.ceil(left/1000)+" more seconds.";return}status(this)};
+$("failed-restart").onclick=function(){show("s-intro")};
+
+function drawDoctor(list){var ol=$("doc-list");ol.textContent="";(list||[]).forEach(function(q){var li=document.createElement("li");li.textContent=q;ol.appendChild(li)});$("doc").style.display=(list&&list.length)?"block":"none"}
+$("ask-send").onclick=function(){
+  var btn=this,q=$("f-ask").value.trim();err("e-ask","");
+  if(q.length<5){err("e-ask","Please write your question out, at least a few words.");return}
+  busy(btn,true);$("finish-btn").disabled=true;
+  call("/personal/ask",{pass:token,question:q}).then(function(res){
+    busy(btn,false);$("finish-btn").disabled=false;
+    if(res.status===200){
+      var d=document.createElement("div");d.className="ans";
+      var w1=document.createElement("p");w1.className="who";w1.textContent="You asked";var p1=document.createElement("p");p1.textContent=q;
+      var w2=document.createElement("p");w2.className="who";w2.style.marginTop="12px";w2.textContent=res.body.answered?"From your case":"Not in your case";
+      var p2=document.createElement("p");p2.textContent=res.body.answered?(res.body.answer||""):((res.body.answer?res.body.answer+" ":"")+"We've added this to your list for your doctor. It's worth writing down too.");
+      d.appendChild(w1);d.appendChild(p1);d.appendChild(w2);d.appendChild(p2);
+      if(synth){var hb=document.createElement("button");hb.type="button";hb.className="hear";hb.textContent="🔊 Hear this answer";hb.onclick=(function(t){return function(){stopSpeaking();say(t,0.85)}})(p2.textContent);d.appendChild(hb)}
+      $("answers").insertBefore(d,$("answers").firstChild);
+      stopSpeaking();sayIfOn(p2.textContent,0.85);
+      drawDoctor(res.body.for_your_doctor);
+      var vl=res.body.visits_left,ql=res.body.questions_left_this_visit;
+      $("follow-left").textContent="Questions left this visit: "+ql+". Visits left after this one: "+vl+".";
+      $("f-ask").value="";$("c-ask").textContent="0 of 500";if(ql<=0){btn.disabled=true;err("e-ask","That's all the questions for this visit."+(vl>0?" Your link will open again for another visit later.":""))}
+      return;
+    }
+    if(res.status===403){show("s-nopass");return}
+    if(res.status===409){var e=res.body.error;if(e==="case_not_ready"){status();return}err("e-ask",e==="no_visits_left"?"This link has been used for all of its visits. Take your list to your doctor.":(e==="visit_question_limit"?"That's all the questions for this visit.":TROUBLE));if(e!=="case_not_ready")btn.disabled=true;return}
+    if(res.status===400){err("e-ask","Please write your question in 5 to 500 letters.");return}
+    err("e-ask",res.status===0?NET:TROUBLE);
+  });
+};
+
+// ---- finished: a page-only step. It makes no call to the engine, so it uses up no visit and no question.
+var fallbackCase=false;
+var THANKS="Your report is in your email. Please follow up with your physician, and take your Summary, your Chart Note and your Report with you.";
+var THANKS_FINDINGS="Your research findings are in your email. Please follow up with your physician, and take them with you.";
+$("finish-btn").onclick=function(){
+  var lead=fallbackCase?THANKS_FINDINGS:THANKS;$("thanks-lead").textContent=lead;
+  var src=$("doc-list").children,ol=$("thanks-doc-list");ol.textContent="";
+  for(var i=0;i<src.length;i++){var li=document.createElement("li");li.textContent=src[i].textContent;ol.appendChild(li)}
+  $("thanks-doc").style.display=src.length?"block":"none";
+  show("s-thanks");sayIfOn("Thank you. "+lead,0.8);
+};
+$("thanks-back").onclick=function(){show("s-follow")};
+
+// ---- back buttons
+var backs=document.querySelectorAll("[data-back]");for(var i=0;i<backs.length;i++){backs[i].onclick=function(){show(this.getAttribute("data-back"))}}
+
+token=readToken();
+if(synth&&synth.getVoices){try{synth.getVoices()}catch(e){}}
+gate();
+})();
+</script>
+</body>
+</html>
