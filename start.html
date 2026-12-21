@@ -18,9 +18,6 @@ h1,h2,h3,p{margin:0}
 .gold p{font-family:Jost,system-ui,sans-serif;font-weight:200;font-size:17px;letter-spacing:.42em;color:var(--gold);text-transform:uppercase}
 header{background:var(--teal);color:var(--paper)}
 header div{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
-#voice-toggle{margin-left:auto;background:transparent;color:var(--paper);border:2px solid rgba(255,250,242,.65);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;white-space:nowrap}
-#voice-toggle[aria-pressed="false"]{opacity:.8;border-style:dashed}
-.hear{background:transparent;border:0;color:var(--teal);font:inherit;font-weight:700;font-size:15px;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline}
 main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:28px 20px 48px}
 .step{display:none}
 .step.on{display:block}
@@ -58,12 +55,7 @@ button[disabled]{opacity:.5;cursor:not-allowed}
 .add input{flex:1}
 .drop{border:3px dashed #8fa3a8;border-radius:16px;padding:22px 16px;text-align:center;background:#fff;margin-top:14px}
 .drop.over{border-color:var(--coral);background:#fff6f2}
-.stage{background:var(--teal);color:var(--paper);border-radius:20px;padding:28px 20px;text-align:center;position:relative;overflow:hidden}
-.cap{min-height:8.5em;display:grid;place-items:center}
-.cap p{grid-area:1/1;font-family:Lora,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(22px,5vw,30px);line-height:1.35;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
-.cap p.on{opacity:1;transform:none}
-.stage .hint{color:var(--soft);margin-top:14px}
-.stage .alt{background:var(--paper);color:var(--deep)}
+.intro-words p{font-size:19px;line-height:1.55;margin:0 0 14px}
 .q{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(22px,5vw,28px);line-height:1.35;margin:8px 0 14px}
 dl{margin:0}
 dt{font-weight:800;margin-top:18px}
@@ -94,7 +86,6 @@ h1[tabindex="-1"]:focus{outline:none}
 <header><div>
 <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="#fffaf2" stroke-width="2.5"></circle><circle cx="26" cy="14" r="11" fill="none" stroke="#ff7a5c" stroke-width="2.5"></circle></svg>
 <span>MRS Engine</span>
-<button id="voice-toggle" type="button" aria-pressed="true" title="Turn the voice on or off">🔊 Voice on</button>
 </div></header>
 
 <main id="main" aria-live="polite">
@@ -118,19 +109,11 @@ h1[tabindex="-1"]:focus{outline:none}
 <section class="step" id="s-intro">
   <p class="eyebrow">Welcome</p>
   <h1>We look at all of you, <em>together.</em></h1>
-  <div class="stage">
-    <div class="cap" id="cap"><p class="on" id="cap0">Press the button to hear how this works. The words will follow along here.</p></div>
-    <div class="row" style="justify-content:center;margin-top:10px">
-      <button class="alt" id="intro-play" type="button">▶ Let's start</button>
-    </div>
-    <p class="hint" id="intro-hint">About a minute and a half · sound on</p>
-  </div>
+  <div id="intro-text" class="intro-words"></div>
   <div class="row">
-    <button class="ghost small" id="intro-read" type="button">Read it instead</button>
     <span class="sp"></span>
     <button class="go" id="intro-next" type="button">Continue</button>
   </div>
-  <div id="intro-text" style="display:none;margin-top:22px"></div>
 </section>
 
 <!-- 2 tell us -->
@@ -209,7 +192,7 @@ h1[tabindex="-1"]:focus{outline:none}
   <h1>A few questions.</h1>
   <p class="hint" id="q-count"></p>
   <p class="q" id="q-text"></p>
-  <div class="row" style="margin-top:0"><button class="ghost small" id="q-replay" type="button">🔊 Hear it again</button><button class="alt small" id="q-talk" type="button">🎤 Talk your answer</button></div>
+  <div class="row" style="margin-top:0"><button class="alt small" id="q-talk" type="button">🎤 Talk your answer</button></div>
   <p class="hint" id="q-talk-msg" role="status" style="margin-top:10px"></p>
   <label for="q-answer">Your answer</label>
   <textarea id="q-answer"></textarea>
@@ -314,7 +297,7 @@ var $=function(id){return document.getElementById(id)};
 var token=null, intake={main_concern:"",question:"",what_changed:"",conditions:[],medicines:[],my_story:"",answers:"",donor_consent:false};
 var questions=[], qAnswers=[], qi=0, lastCheck=0;
 
-function show(id){var s=document.querySelectorAll(".step");for(var i=0;i<s.length;i++)s[i].classList.toggle("on",s[i].id===id);stopSpeaking();window.scrollTo(0,0);var h=$(id).querySelector("h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}
+function show(id){var s=document.querySelectorAll(".step");for(var i=0;i<s.length;i++)s[i].classList.toggle("on",s[i].id===id);window.scrollTo(0,0);var h=$(id).querySelector("h1");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}
 function err(id,msg){var e=$(id);if(!e)return;e.textContent=msg||"";e.classList.toggle("on",!!msg)}
 function clearErrs(){var e=document.querySelectorAll(".err");for(var i=0;i<e.length;i++){e[i].textContent="";e[i].classList.remove("on")}}
 function busy(btn,on){btn.disabled=on;btn.classList.toggle("busy",on)}
@@ -352,47 +335,9 @@ function gate(){
 }
 $("load-retry").onclick=gate;
 
-// ---- speech
-var synth=("speechSynthesis" in window)?window.speechSynthesis:null, introRun=0;
-function stopSpeaking(){introRun++;if(synth){try{synth.cancel()}catch(e){}}}
-// The buyer's choice, kept for their next visit. On unless they turned it off.
-var voiceOn=true;try{if(localStorage.getItem("mrs_voice")==="off")voiceOn=false}catch(e){}
-function drawVoice(){var b=$("voice-toggle");if(!synth){b.style.display="none";return}b.setAttribute("aria-pressed",voiceOn?"true":"false");b.textContent=voiceOn?"🔊 Voice on":"🔇 Voice off"}
-// Reads aloud only when the voice is on. A button the buyer presses to hear something calls say() itself.
-function sayIfOn(text,rate,done){if(!voiceOn){if(done)done(false);return}say(text,rate,done)}
-// One voice for the whole visit. Browsers load their voices late, so a pick is kept only once the list has voices in it.
-var keptVoice=null;
-function pickVoice(){if(!synth)return null;if(keptVoice)return keptVoice;var v=synth.getVoices()||[];var want=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Karen","Victoria"];for(var i=0;i<want.length;i++)for(var k=0;k<v.length;k++)if(v[k].name.indexOf(want[i])>=0)return keptVoice=v[k];for(var j=0;j<v.length;j++)if(/^en/i.test(v[j].lang))return keptVoice=v[j];return null}
-function say(text,rate,done){
-  if(!synth){if(done)done(false);return}
-  var u=new SpeechSynthesisUtterance(text);u.rate=rate||0.85;u.pitch=1;var v=pickVoice();if(v)u.voice=v;u.lang=(v&&v.lang)||"en-US";
-  // Some browsers never report the end of a line; a timer moves things on.
-  var fired=false,wd=setTimeout(function(){fin(true)},4000+text.length*130);
-  function fin(ok){if(fired)return;fired=true;clearTimeout(wd);if(done)done(ok)}
-  u.onend=function(){fin(true)};u.onerror=function(){fin(false)};
-  try{synth.speak(u)}catch(e){fin(false)}
-}
-
 // ---- 1 intro
-var capEls=INTRO.map(function(t){var p=document.createElement("p");p.textContent=t;$("cap").appendChild(p);return p});
-function capShow(i){$("cap0").classList.remove("on");capEls.forEach(function(e,k){e.classList.toggle("on",k===i)})}
-function playIntro(){
-  stopSpeaking();var run=introRun;var btn=$("intro-play");
-  if(!synth){$("intro-hint").textContent="This browser can't read aloud. The words are below.";showIntroText();return}
-  if(!voiceOn){$("intro-hint").textContent="The voice is off. The words are below. You can turn the voice on at the top of the page.";showIntroText();return}
-  btn.textContent="■ Stop";
-  (function next(i){
-    if(run!==introRun)return;
-    if(i>=INTRO.length){btn.textContent="↺ Hear it again";$("intro-hint").textContent="Ready when you are.";return}
-    capShow(i);
-    say(INTRO[i],0.8,function(ok){if(run!==introRun)return;if(!ok&&i===0){btn.textContent="▶ Let's start";$("intro-hint").textContent="We couldn't start the sound. The words are below.";showIntroText();return}setTimeout(function(){next(i+1)},i===2?900:350)});
-  })(0);
-}
-function showIntroText(){var d=$("intro-text");if(d.childNodes.length===0){INTRO.forEach(function(t){var p=document.createElement("p");p.textContent=t;d.appendChild(p)})}d.style.display="block"}
-$("intro-play").onclick=function(){if(this.textContent.indexOf("Stop")>=0){stopSpeaking();this.textContent="▶ Let's start";return}playIntro()};
-$("intro-read").onclick=showIntroText;
-$("voice-toggle").onclick=function(){voiceOn=!voiceOn;try{localStorage.setItem("mrs_voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn){stopSpeaking();var ib=$("intro-play");if(ib&&ib.textContent.indexOf("Stop")>=0)ib.textContent="▶ Let's start"}drawVoice()};
-drawVoice();
+// This page has no voice: nothing on it is read aloud. The intro's words are printed on the screen.
+(function(){var d=$("intro-text");INTRO.forEach(function(t){var p=document.createElement("p");p.textContent=t;d.appendChild(p)})})();
 $("intro-next").onclick=function(){show("s-tell")};
 
 // ---- 2 tell us
@@ -466,22 +411,19 @@ function loadQuestions(btn){
     // 503 (no clarifying step) or no questions: go straight on, no error.
     questions=qs;qAnswers=qs.map(function(){return ""});qi=0;
     if(!qs.length){intake.answers="";readBack();return}
-    show("s-ask");drawQuestion(true);
+    show("s-ask");drawQuestion();
   });
 }
 var Rec=window.SpeechRecognition||window.webkitSpeechRecognition||null, rec=null;
-function drawQuestion(speak){
+function drawQuestion(){
   stopListening();$("q-count").textContent="Question "+(qi+1)+" of "+questions.length;$("q-text").textContent=questions[qi];$("q-answer").value=qAnswers[qi]||"";err("e-answers","");
   $("q-next").textContent=(qi===questions.length-1)?"Done":"Next";
   if(!Rec){$("q-talk").style.display="none";$("q-talk-msg").textContent="This browser can't take spoken answers, so please type yours."}
-  if(!synth){$("q-replay").style.display="none"}
-  if(speak){stopSpeaking();sayIfOn(questions[qi],0.85)}
 }
 function stopListening(){if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null}$("q-talk").classList.remove("listening");$("q-talk").textContent="🎤 Talk your answer"}
-$("q-replay").onclick=function(){stopSpeaking();say(questions[qi],0.85)};
 $("q-talk").onclick=function(){
   if(rec){stopListening();$("q-talk-msg").textContent="";return}
-  stopSpeaking();var ta=$("q-answer"),base=ta.value.trim();
+  var ta=$("q-answer"),base=ta.value.trim();
   try{rec=new Rec();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;
     rec.onresult=function(e){var fin="",inter="";for(var i=0;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else inter+=e.results[i][0].transcript}ta.value=(base?base+" ":"")+(fin+inter).trim()};
     rec.onerror=function(e){$("q-talk-msg").textContent=(e&&e.error==="not-allowed")?"The microphone is turned off for this page. You can type your answer instead.":"We couldn't hear that. Try again, or type your answer.";stopListening()};
@@ -493,13 +435,13 @@ function keepAnswer(v){qAnswers[qi]=v}
 function joinAnswers(){return questions.map(function(q,i){return "Q: "+q+"\nA: "+(qAnswers[i]||"I don't know")+"\n\n"}).join("")}
 function qAdvance(){
   stopListening();
-  if(qi<questions.length-1){qi++;drawQuestion(true);window.scrollTo(0,0);return}
+  if(qi<questions.length-1){qi++;drawQuestion();window.scrollTo(0,0);return}
   var j=joinAnswers();if(j.length>12000){err("e-answers","Your answers add up to too many letters. Please shorten one of them.");return}
   intake.answers=j;readBack();
 }
 $("q-next").onclick=function(){keepAnswer($("q-answer").value.trim());qAdvance()};
 $("q-skip").onclick=function(){keepAnswer("");qAdvance()};
-$("q-back").onclick=function(){keepAnswer($("q-answer").value.trim());stopListening();if(qi>0){qi--;drawQuestion(true)}else{show("s-reader")}};
+$("q-back").onclick=function(){keepAnswer($("q-answer").value.trim());stopListening();if(qi>0){qi--;drawQuestion()}else{show("s-reader")}};
 
 // ---- 6 read-back
 function readBack(){
@@ -568,9 +510,7 @@ $("ask-send").onclick=function(){
       var w2=document.createElement("p");w2.className="who";w2.style.marginTop="12px";w2.textContent=res.body.answered?"From your case":"Not in your case";
       var p2=document.createElement("p");p2.textContent=res.body.answered?(res.body.answer||""):((res.body.answer?res.body.answer+" ":"")+"We've added this to your list for your doctor. It's worth writing down too.");
       d.appendChild(w1);d.appendChild(p1);d.appendChild(w2);d.appendChild(p2);
-      if(synth){var hb=document.createElement("button");hb.type="button";hb.className="hear";hb.textContent="🔊 Hear this answer";hb.onclick=(function(t){return function(){stopSpeaking();say(t,0.85)}})(p2.textContent);d.appendChild(hb)}
       $("answers").insertBefore(d,$("answers").firstChild);
-      stopSpeaking();sayIfOn(p2.textContent,0.85);
       drawDoctor(res.body.for_your_doctor);
       var vl=res.body.visits_left,ql=res.body.questions_left_this_visit;
       $("follow-left").textContent="Questions left this visit: "+ql+". Visits left after this one: "+vl+".";
@@ -593,7 +533,7 @@ $("finish-btn").onclick=function(){
   var src=$("doc-list").children,ol=$("thanks-doc-list");ol.textContent="";
   for(var i=0;i<src.length;i++){var li=document.createElement("li");li.textContent=src[i].textContent;ol.appendChild(li)}
   $("thanks-doc").style.display=src.length?"block":"none";
-  show("s-thanks");sayIfOn("Thank you. "+lead,0.8);
+  show("s-thanks");
 };
 $("thanks-back").onclick=function(){show("s-follow")};
 
@@ -601,7 +541,6 @@ $("thanks-back").onclick=function(){show("s-follow")};
 var backs=document.querySelectorAll("[data-back]");for(var i=0;i<backs.length;i++){backs[i].onclick=function(){show(this.getAttribute("data-back"))}}
 
 token=readToken();
-if(synth&&synth.getVoices){try{synth.getVoices()}catch(e){}}
 gate();
 })();
 </script>
