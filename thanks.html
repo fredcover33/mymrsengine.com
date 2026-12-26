@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Thank you | MRS Engine</title>
+<script>
+// Stripe sends a buyer here with ?session_id=cs_live_... after payment.
+// Take the checkout number out of the address bar before anything from Google loads,
+// and give Google only a scrambled copy of it, so one sale is counted once.
+(function(){
+"use strict";
+var m=/[?&]session_id=(cs_live_[A-Za-z0-9]+)(?:&|#|$)/.exec(location.href);
+if(location.search||location.hash){try{history.replaceState(null,"",location.pathname)}catch(e){return}}
+if(!m||!window.crypto||!crypto.subtle||!window.TextEncoder)return;
+crypto.subtle.digest("SHA-256",new TextEncoder().encode(m[1])).then(function(b){
+  var id=Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("").slice(0,32);
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments)};
+  gtag("consent","default",{ad_storage:"granted",ad_user_data:"granted",ad_personalization:"denied",analytics_storage:"denied"});
+  gtag("js",new Date());
+  gtag("config","AW-18617152917",{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false});
+  gtag("event","conversion",{send_to:"AW-18617152917/E36kCOD7s9UdEJXrrK1F",value:69.95,currency:"USD",transaction_id:id});
+  var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=AW-18617152917";document.head.appendChild(s);
+}).catch(function(){});
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Lora:ital,wght@1,500;1,600&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f4c5c;--deep:#0a3743;--ink:#12323b;--cream:#fbf8f3;--paper:#fffaf2;--soft:#cfe3e6;--coral:#ff7a5c;--coral-ink:#2a0f08;--gold:#d4af6a;--line:#d9d2c5;--muted:#4a6168;--bad:#9b2c16;--badbg:#fdeee9}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:19px/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.gold{background:var(--deep);border-bottom:1px solid rgba(212,175,106,.35);text-align:center;padding:10px 16px}
+.gold p{font-family:Jost,system-ui,sans-serif;font-weight:200;font-size:17px;letter-spacing:.42em;color:var(--gold);text-transform:uppercase}
+header{background:var(--teal);color:var(--paper)}
+header div{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:28px 20px 48px}
+.eyebrow{font-size:16px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.2;font-weight:800;margin-bottom:14px}
+h1 em,.it{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;color:#c2401f}
+p.lead{font-size:20px;margin-bottom:18px}
+p+p{margin-top:12px}
+.note{background:#eaf3f4;border-left:6px solid var(--teal);border-radius:10px;padding:14px 16px;margin:18px 0}
+footer{background:var(--deep);color:var(--soft);font-size:15px;padding:18px 20px;text-align:center}
+footer p{max-width:820px;margin:0 auto}
+footer b{color:var(--paper)}
+footer a{color:var(--paper)}
+</style>
+</head>
+<body>
+<div class="gold"><p>Foundry One Sciences</p></div>
+<header><div>
+<svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="#fffaf2" stroke-width="2.5"></circle><circle cx="26" cy="14" r="11" fill="none" stroke="#ff7a5c" stroke-width="2.5"></circle></svg>
+<span>MRS Engine</span>
+</div></header>
+
+<main>
+  <p class="eyebrow">Thank you</p>
+  <h1>Now check <em>your email.</em></h1>
+  <p class="lead">We're sending a link to the email address you used at checkout. Open that email and tap the link to begin.</p>
+  <p>The link is yours alone, so please don't share it.</p>
+  <div class="note"><p><b>Don't see it?</b> Give it a few minutes, then look in your spam or junk folder.</p></div>
+  <p>Before you begin, find a quiet spot, and have your conditions, your medicines and any records you'd like to add close by.</p>
+</main>
+
+<footer>
+  <p><b>Important:</b> The MRS Engine is a research and education tool. It does not diagnose, treat or replace medical care. Use your report only together with your physician's advice, and don't start, stop or change any medicine without talking to your doctor. In an emergency, call 911.</p>
+</footer>
+</body>
+</html>
